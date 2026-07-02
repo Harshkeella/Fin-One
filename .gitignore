@@ -1,0 +1,12 @@
+.env
+venv/
+__pycache__/
+*.py[cod]
+*.log
+
+data/
+logs/
+user_data/
+chroma_db/
+tmp_statement_test/
+finone_auth.sqlite3

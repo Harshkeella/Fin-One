@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIN-ONE | Powered by AxonLogs</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <canvas id="signal-field" aria-hidden="true"></canvas>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Navigation">
+    <div class="sidebar-top">
+      <a class="brand" href="#" aria-label="FIN-ONE home">
+        <img class="brand-img" src="logo.png" alt="FIN-ONE logo">
+        <div>
+          <strong class="brand-name">FIN-ONE</strong>
+          <small class="brand-sub">powered by AxonLogs</small>
+        </div>
+      </a>
+      <button class="new-chat-btn" id="newChatBtn" type="button">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        New conversation
+      </button>
+    </div>
+
+    <div class="session-block">
+      <p class="sidebar-label">Recent</p>
+      <nav class="session-list" id="sessionList"></nav>
+    </div>
+
+    <div class="sidebar-footer-nav">
+      <div class="account-menu-wrap">
+        <button class="account-trigger" id="profileBtn" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="account-avatar" id="accountAvatar">F</span>
+          <span class="account-labels">
+            <strong id="accountName">Sign in</strong>
+            <small id="accountEmail">Use FIN-ONE</small>
+          </span>
+        </button>
+        <div class="account-popover" id="accountPopover" role="menu">
+          <button type="button" data-menu-action="profile">Profile</button>
+          <button type="button" data-menu-action="upgrade">Upgrade plan</button>
+          <button type="button" data-menu-action="settings">Settings</button>
+          <button type="button" data-menu-action="help">Help</button>
+          <button class="logout-menu-btn" type="button" data-menu-action="logout">Logout</button>
+        </div>
+      </div>
+      <button class="sidebar-nav-btn" id="aboutBtn">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M7 6.5V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="7" cy="4.5" r="0.75" fill="currentColor"/></svg>
+        About
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <nav class="top-nav">
+        <button class="nav-tab active" data-view="chat">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 2h10a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-.5.5H7.5l-1 1.5-1-1.5H1.5A.5.5 0 0 1 1 8.5v-6A.5.5 0 0 1 1.5 2z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          Chat
+        </button>
+        <button class="nav-tab" data-view="analytics">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1.5 10.5L5 7l2.5 2.5L11 3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Analytics
+        </button>
+        <button class="nav-tab" data-view="statements">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 2.5h6.5L11 5v5.5a1 1 0 0 1-1 1H2.8a.8.8 0 0 1-.8-.8V2.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.5 2.5V5H11M4 7h5M4 9h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Statements
+        </button>
+        <button class="nav-tab" data-view="explorer">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M1 4.5h11M4.5 4.5v7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Explorer
+        </button>
+      </nav>
+      <div class="topbar-right">
+        <span class="status-pill" id="datasetStatus"><span class="status-dot"></span>No statement loaded</span>
+        <button class="ghost-btn" id="apiModeBtn">
+          <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="2" fill="currentColor"/><circle cx="5" cy="5" r="4" stroke="currentColor" stroke-width="1"/></svg>
+          API ready
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEWS WRAPPER -->
+    <div class="views-wrap">
+
+      <!-- CHAT VIEW -->
+      <section class="view active" id="chat">
+        <div class="chat-messages" id="chatScroll">
+          <section class="welcome-panel" id="welcomePanel">
+            <img class="welcome-logo" src="logo.png" alt="FIN-ONE">
+            <p class="eyebrow">Financial intelligence</p>
+            <h1>What would you like<br><em>to know today?</em></h1>
+            <p class="welcome-copy">Drop your bank statement and ask anything - balances, spending patterns, merchant analysis, and more.</p>
+            <div class="drop-zone initial-drop-zone" id="initialDropZone">
+              <input id="initialFileInput" type="file" accept=".pdf,.csv,.xlsx,.xls" aria-label="Upload statement">
+              <svg class="drop-icon" width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <div>
+                <strong id="dropTitle">Drop or attach a bank statement</strong>
+                <small id="dropCopy">PDF, CSV or Excel - saved in My Statements</small>
+              </div>
+            </div>
+          </section>
+          <div class="message-list" id="messageList"></div>
+          <button class="scroll-bottom-btn is-hidden" id="scrollBottomBtn" type="button" aria-label="Jump to latest message">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 3v9M3.5 8.5 7.5 12l4-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="composer-area">
+          <div class="composer-wrap">
+            <form class="composer-form" id="queryForm">
+              <button class="upload-plus-btn" id="uploadPlusBtn" type="button" aria-label="Upload statement">
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 2.5v10M2.5 7.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </button>
+              <input id="fileInput" type="file" accept=".pdf,.csv,.xlsx,.xls" hidden aria-label="Upload statement">
+              <textarea id="queryInput" rows="1" placeholder="Ask anything about your finances..."></textarea>
+              <button class="send-btn" type="submit" aria-label="Send">
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 12V3M3 7l4.5-4.5L12 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATEMENTS VIEW -->
+      <section class="view" id="statements">
+        <div class="scroll-inner">
+          <div class="page-head">
+            <div><p class="eyebrow">Workspace</p><h1>My statements</h1></div>
+            <button class="primary-btn" id="statementUploadBtn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 10.5v-7M3.5 6 6 3.5 8.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 10.5h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              Upload statement
+            </button>
+            <input id="statementFileInput" type="file" accept=".pdf,.csv,.xlsx,.xls" hidden>
+          </div>
+          <div class="statements-layout">
+            <section class="statement-upload-panel" id="statementUploadPanel">
+              <div class="statement-upload-icon">
+                <svg width="22" height="22" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <h2>Save a statement permanently</h2>
+                <p>Upload PDF, CSV or Excel statements here. FIN-ONE will clean the file, save the processed ledger, and let you choose which statement powers chat, analytics and explorer.</p>
+              </div>
+            </section>
+            <aside class="active-statement-panel" id="activeStatementPanel">
+              <p class="eyebrow">Selected statement</p>
+              <h2 id="activeStatementName">None selected</h2>
+              <p id="activeStatementMeta">Select a statement to start querying.</p>
+            </aside>
+          </div>
+          <section class="statement-list-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">Saved files</p><h2>Available statements</h2></div>
+              <button class="ghost-btn" id="refreshStatementsBtn">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 6A4 4 0 0 1 2.5 8.5M2 6A4 4 0 0 1 9.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9 2l.5 1.5-1.5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Refresh
+              </button>
+            </div>
+            <div class="statement-list" id="statementList"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ANALYTICS VIEW -->
+      <section class="view" id="analytics">
+        <div class="scroll-inner">
+          <div class="page-head">
+            <div><p class="eyebrow">Insights</p><h1>Statement analytics</h1></div>
+            <button class="ghost-btn" id="refreshBtn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M10 6A4 4 0 0 1 2.5 8.5M2 6A4 4 0 0 1 9.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M9 2l.5 1.5-1.5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Refresh
+            </button>
+          </div>
+          <div class="metrics-grid" id="metricsGrid"></div>
+          <div class="analytics-grid">
+            <section class="panel">
+              <div class="section-head">
+                <div><p class="eyebrow">Cash flow</p><h2>Monthly deposits &amp; withdrawals</h2></div>
+                <span class="period-pill">Apr 2025 - Mar 2026</span>
+              </div>
+              <div class="chart-legend">
+                <span class="leg-dot dep"></span><span class="leg-lbl">Deposits</span>
+                <span class="leg-dot wit"></span><span class="leg-lbl">Withdrawals</span>
+              </div>
+              <div class="bar-chart" id="flowChart"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div><p class="eyebrow">Trend</p><h2>Balance over time</h2></div>
+              </div>
+              <div id="balanceTrendChart" class="line-chart"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div><p class="eyebrow">Spending</p><h2>Category breakdown</h2></div>
+              </div>
+              <div id="categoryChart" class="category-chart"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div><p class="eyebrow">K-means</p><h2>Category clusters</h2></div>
+                <span class="period-pill" id="clusterCountPill">No clusters</span>
+              </div>
+              <div id="categoryClusterChart" class="cluster-chart"></div>
+              <div id="categoryClusterSummary" class="cluster-summary"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <div><p class="eyebrow">Fraud ML</p><h2>Transaction risk detection</h2></div>
+                <span class="period-pill" id="fraudRiskPill">No risk data</span>
+              </div>
+              <div id="fraudRiskChart" class="fraud-risk-chart"></div>
+              <div id="fraudRiskSummary" class="cluster-summary"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPLORER VIEW -->
+      <section class="view" id="explorer">
+        <div class="scroll-inner">
+          <div class="page-head">
+            <div><p class="eyebrow">Data explorer</p><h1>Transaction ledger</h1></div>
+            <button class="primary-btn" id="downloadCleanedBtn">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1.5v7M3.5 6l2.5 2.5L8.5 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 10h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              Export CSV
+            </button>
+          </div>
+          <section class="table-panel">
+            <div class="section-head">
+              <div><p class="eyebrow">All transactions</p><h2>Cleaned statement data</h2></div>
+              <div class="search-wrap">
+                <svg class="search-icon" width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="5.5" cy="5.5" r="3.5" stroke="currentColor" stroke-width="1.2"/><path d="M8.5 8.5l2.5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                <input class="table-search" id="tableSearch" type="search" placeholder="Search transactions...">
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead id="transactionHead"><tr><th>Date</th><th>Description</th><th>Reference</th><th>Withdrawal</th><th>Deposit</th><th>Balance</th><th>Fraud</th><th>Category</th></tr></thead>
+                <tbody id="transactionRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+    </div><!-- /views-wrap -->
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="footer-top">
+        <div class="footer-brand-col">
+          <div class="footer-brand-row">
+            <img src="logo.png" class="footer-logo" alt="FIN-ONE">
+            <span class="footer-brand-name">FIN-ONE</span>
+          </div>
+          <p class="footer-tagline">Intelligent financial analytics,<br>powered by AxonLogs.</p>
+        </div>
+
+        <div class="footer-links-grid">
+          <div class="footer-col">
+            <p class="footer-col-head">Product</p>
+            <ul>
+              <li><a href="#">Chat</a></li>
+              <li><a href="#">Analytics</a></li>
+              <li><a href="#">Data Explorer</a></li>
+              <li><a href="#">API Docs</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col-head">Company</p>
+            <ul>
+              <li><a href="#">About AxonLogs</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+              <li><a href="#">Security</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <p class="footer-col-head">Contact</p>
+            <ul>
+              <li>
+                <a href="mailto:keellaharsh@gmail.com" class="footer-email-link">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="2" width="10" height="8" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="M1.5 3l4.5 3 4.5-3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  keellaharsh@gmail.com
+                </a>
+              </li>
+              <li><a href="#">Support Center</a></li>
+              <li><a href="#">Report an Issue</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; <span id="footerYear"></span> AxonLogs Technologies. All rights reserved. FIN-ONE is a product of AxonLogs - your financial data never leaves your device without your consent.</p>
+        <div class="footer-legal">
+          <a href="#">Privacy</a><span>-</span><a href="#">Terms</a><span>-</span><a href="#">Cookies</a>
+        </div>
+      </div>
+    </footer>
+
+  </div><!-- /main-area -->
+
+  <!-- DIALOG -->
+  <dialog class="info-dialog" id="infoDialog">
+    <form method="dialog">
+      <button class="dialog-close-btn" type="submit" aria-label="Close">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 2l9 9M11 2l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <img class="dialog-logo" src="logo.png" alt="FIN-ONE">
+    <h2 id="dialogTitle">FIN-ONE</h2>
+    <p id="dialogCopy">FIN-ONE is your personal bank statement analytics assistant powered by AxonLogs.</p>
+  </dialog>
+
+  <dialog class="reference-dialog" id="referenceDialog">
+    <form method="dialog">
+      <button class="dialog-close-btn" type="submit" aria-label="Close">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 2l9 9M11 2l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    <div class="reference-head">
+      <img class="dialog-logo" src="logo.png" alt="FIN-ONE">
+      <div>
+        <h2>Reference rows</h2>
+        <p>Proof rows used for this answer.</p>
+      </div>
+    </div>
+    <div class="reference-table-wrap">
+      <table class="reference-table">
+        <thead><tr><th>Date</th><th>Description</th><th>Amount / Detail</th><th>Category</th></tr></thead>
+        <tbody id="referenceRows"></tbody>
+      </table>
+    </div>
+  </dialog>
+
+  <dialog class="auth-dialog" id="authDialog">
+    <form class="auth-card" id="authForm">
+      <img class="dialog-logo" src="logo.png" alt="FIN-ONE">
+      <h2 id="authTitle">Login to FIN-ONE</h2>
+      <p id="authCopy">Use your account to keep profiles, nicknames and statement tables tied to you.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <button class="active" id="loginTab" type="button" data-auth-mode="login">Login</button>
+        <button id="signupTab" type="button" data-auth-mode="signup">Sign up</button>
+      </div>
+      <div class="google-slot" id="googleSlot">
+        <button class="google-btn" id="googleLoginBtn" type="button">
+          <span>G</span>
+          Continue with Google
+        </button>
+      </div>
+      <div class="auth-divider"><span>or</span></div>
+      <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label>Password<input id="authPassword" type="password" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+      <label class="auth-signup-only is-hidden" id="authConfirmPasswordLabel">Confirm password<input id="authConfirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password"></label>
+      <button class="primary-btn auth-submit" type="submit">Continue</button>
+      <p class="form-status" id="authStatus"></p>
+    </form>
+  </dialog>
+
+  <dialog class="auth-dialog" id="nicknameDialog">
+    <form class="auth-card" id="nicknameForm">
+      <img class="dialog-logo" src="logo.png" alt="FIN-ONE">
+      <h2>Choose your nickname</h2>
+      <p>This name appears on your profile menu and must be available.</p>
+      <label>Nickname<input id="nicknameInput" type="text" minlength="3" maxlength="30" autocomplete="nickname" required placeholder="finone_user"></label>
+      <p class="form-status" id="nicknameStatus"></p>
+      <button class="primary-btn auth-submit" id="nicknameSubmit" type="submit" disabled>Save nickname</button>
+    </form>
+  </dialog>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="app.js"></script>
+</body>
+</html>
